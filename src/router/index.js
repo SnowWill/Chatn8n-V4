@@ -1,13 +1,23 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import LoginView from '../views/login.vue'
-import ChatView from '../views/chat.vue'
+import LoginView from '../views/LoginView.vue'
+import ChatView from '../views/ChatView.vue'
+
+const routes = [
+  { path: '/', redirect: '/login' },
+  { path: '/login', component: LoginView },
+  { path: '/chat', component: ChatView }
+]
 
 const router = createRouter({
-  history: createWebHistory(import.meta.env.BASE_URL),
-  routes: [
-    { path: '/login', name: 'login', component: LoginView },
-    { path: '/chat', name: 'chat', component: ChatView }
-  ]
+  history: createWebHistory(),
+  routes
+})
+
+// ป้องกันเข้า /chat ถ้าไม่ login
+router.beforeEach((to, from, next) => {
+  const loggedIn = localStorage.getItem('loggedIn') === 'yes'
+  if (to.path === '/chat' && !loggedIn) next('/login')
+  else next()
 })
 
 export default router
